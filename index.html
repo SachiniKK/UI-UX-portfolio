@@ -4335,6 +4335,158 @@
     .project-copy>* {
       min-width: 0;
     }
+
+    /* Once the hero has finished writing, every row is fully visible
+       (protects against any later re-layout leaving rows hidden) */
+    .done .w.split .ln {
+      clip-path: none !important;
+      animation: none !important;
+    }
+
+    /* =========================================================
+       Phones: alignment & sizing pass
+       ========================================================= */
+    @media (max-width: 600px) {
+
+      /* Faster, simpler reveal so cards never feel late */
+      .js .reveal {
+        transform: translateY(12px);
+        transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+        transition-delay: 0s !important;
+      }
+
+      .js .reveal .tag-chip,
+      .js .reveal .project-features li {
+        transition-delay: 0s !important;
+      }
+
+      .js .in .diary-doodle *,
+      .js .diary-card.redraw .diary-doodle * {
+        animation-delay: calc(0.1s + var(--k, 0) * 0.08s);
+      }
+
+      .js .in .diary-doodle .fillme,
+      .js .in .diary-doodle .ribbon {
+        animation-delay: 0.1s, 0.6s;
+      }
+
+      /* Consistent 16px side spacing */
+      .project-showcase {
+        padding: 16px;
+      }
+
+      /* Preview bar: light and compact so the preview is the focus */
+      .browser-bar {
+        padding: 6px 8px 6px 12px;
+        min-height: 44px;
+      }
+
+      .preview-toggle {
+        min-height: 32px;
+        padding: 2px 12px;
+        font-size: 0.75rem;
+        border-width: 1.3px;
+        box-shadow: none;
+      }
+
+      /* One consistent preview height for all live demos */
+      .preview-viewport.petcare-viewport,
+      .preview-viewport.trailmark-viewport,
+      .preview-viewport.onework-viewport,
+      .preview-viewport.rmis-viewport,
+      .preview-viewport.skillbridge-viewport {
+        height: clamp(440px, 62vh, 540px);
+      }
+
+      /* Achievements: badge sits next to its text (proximity), shorter cards */
+      .diary-card {
+        grid-template-columns: 76px minmax(0, 1fr);
+        align-items: start;
+        justify-items: stretch;
+        gap: 4px 14px;
+        padding: 24px 16px 20px;
+      }
+
+      .award-badge {
+        width: 76px;
+        height: 76px;
+        margin-top: 2px;
+      }
+
+      .award-badge .blob {
+        width: 64px;
+        height: 64px;
+      }
+
+      .diary-doodle {
+        width: 50px;
+        height: 50px;
+      }
+
+      .award-badge .st1 {
+        top: -6px;
+        right: -4px;
+        width: 15px;
+        height: 15px;
+      }
+
+      .award-badge .st2 {
+        bottom: 0;
+        left: -6px;
+        width: 11px;
+        height: 11px;
+      }
+
+      .award-badge .st3 {
+        top: 6px;
+        left: -6px;
+        width: 9px;
+        height: 9px;
+      }
+
+      .award-body {
+        gap: 6px;
+      }
+
+      .award-rank {
+        font-size: 1.45rem;
+        padding: 0 6px;
+        margin-left: -6px;
+      }
+
+      .diary-card .achievement-title {
+        font-size: 1.4rem;
+        line-height: 1.15;
+      }
+
+      .diary-card .achievement-desc {
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+
+      .made-line {
+        font-size: 1.2rem;
+        gap: 6px 8px;
+      }
+
+      .made-line .sticky-link {
+        font-size: 1.25rem;
+        padding: 2px 12px 4px;
+      }
+
+      /* Back-to-top: smaller so it covers less content */
+      .to-top {
+        width: 40px;
+        height: 40px;
+        right: 10px;
+      }
+    }
+
+    .rmis-viewport.scaled { overflow: hidden; }
+    .rmis-viewport.scaled iframe { transform-origin: 0 0; max-width: none; }
+    @media (max-width: 600px) {
+      .preview-viewport.rmis-viewport { height: 300px; }
+    }
   </style>
 </head>
 
@@ -21566,6 +21718,8 @@
         var t = 0.15;
         lines.forEach(function (l) {
           var w = l.querySelector('.w');
+          w.style.animation = '';
+          w.style.clipPath = '';
           var rowsEls = splitRows(w);
           if (rowsEls) {
             Array.prototype.forEach.call(rowsEls, function (ln, i) {
@@ -21616,17 +21770,24 @@
       }
 
       // If the screen size changes after writing finished, re-flow the rows instantly
-      var reflowTimer = null;
+      // (Phones fire "resize" whenever the address bar slides in or out while scrolling;
+      //  only a real WIDTH change should re-flow the lines, and re-flowed rows are shown at once.)
+      var reflowTimer = null, lastWidth = window.innerWidth;
       window.addEventListener('resize', function () {
+        if (window.innerWidth === lastWidth) return;
+        lastWidth = window.innerWidth;
         clearTimeout(reflowTimer);
         reflowTimer = setTimeout(function () {
           if (!stage.classList.contains('done')) return;
           lines.forEach(function (l) {
             var w = l.querySelector('.w');
             var rowsEls = splitRows(w);
+            // show everything at once, whether the line is now split into rows or back on one row
+            w.style.animation = 'none';
+            w.style.clipPath = 'none';
             if (rowsEls) Array.prototype.forEach.call(rowsEls, function (ln) {
-              ln.style.animationDuration = '0s';
-              ln.style.animationDelay = '0s';
+              ln.style.animation = 'none';
+              ln.style.clipPath = 'none';
             });
           });
         }, 200);
@@ -21844,7 +22005,7 @@
           entries.forEach(function (e) {
             if (e.isIntersecting) { e.target.classList.add('in'); revealIO.unobserve(e.target); }
           });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        }, { rootMargin: '0px 0px 12% 0px', threshold: 0 });
         revealEls.forEach(function (el) { revealIO.observe(el); });
       } else {
         revealEls.forEach(function (el) { el.classList.add('in'); });
@@ -22245,6 +22406,34 @@
       });
     })();
   </script>
+
+    <script>
+      // Desktop-only prototypes (RMIS) break when squeezed into a phone-width frame.
+      // On small screens, render them at a desktop width and scale the whole page down to fit,
+      // like a real screenshot of the site — "Full screen" still opens it at full size.
+      (function () {
+        var DESK = 1100;
+        function fit() {
+          document.querySelectorAll('.rmis-viewport').forEach(function (vp) {
+            var f = vp.querySelector('iframe');
+            if (!f) return;
+            var w = vp.clientWidth;
+            if (window.innerWidth <= 760 && w < DESK) {
+              var k = w / DESK;
+              vp.classList.add('scaled');
+              f.style.width = DESK + 'px';
+              f.style.height = (vp.clientHeight / k) + 'px';
+              f.style.transform = 'scale(' + k + ')';
+            } else {
+              vp.classList.remove('scaled');
+              f.style.width = f.style.height = f.style.transform = '';
+            }
+          });
+        }
+        var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fit, 150); });
+        fit(); window.addEventListener('load', fit);
+      })();
+    </script>
 </body>
 
 </html>
