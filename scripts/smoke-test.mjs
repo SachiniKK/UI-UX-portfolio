@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 
 const PAGE = pathToFileURL(resolve('index.html')).href;
 const SIZES = [
+  { name: 'small phone', width: 320, height: 640 },
   { name: 'phone', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'desktop', width: 1366, height: 860 },

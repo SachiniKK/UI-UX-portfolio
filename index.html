@@ -4129,15 +4129,8 @@
       /* Less decoration */
       .project-index,
       .replay-inline,
-      .plane,
-      .scroll-progress,
-      .award-badge .st {
+      .scroll-progress {
         display: none !important;
-      }
-
-      .done .kid,
-      .kid {
-        animation: none !important;
       }
 
       .hero-desk {
@@ -4211,35 +4204,7 @@
       .preview-viewport.onework-viewport,
       .preview-viewport.rmis-viewport,
       .preview-viewport.skillbridge-viewport {
-        height: 380px;
-      }
-
-      /* previews are tap-to-open on phones instead of tiny scrolling apps */
-      .preview-viewport .preview-iframe {
-        pointer-events: none;
-      }
-
-      .preview-viewport.is-ready::after {
-        content: "Tap to try it ↗";
-        position: absolute;
-        left: 50%;
-        bottom: 12px;
-        z-index: 4;
-        transform: translateX(-50%);
-        font-family: var(--font-hand);
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--ink);
-        background: var(--paper);
-        border: 1.6px solid var(--ink);
-        border-radius: 999px;
-        padding: 2px 14px 4px;
-        pointer-events: none;
-        white-space: nowrap;
-      }
-
-      .preview-viewport {
-        cursor: pointer;
+        height: clamp(480px, 72vh, 620px);
       }
 
       .project-desc {
@@ -4284,7 +4249,6 @@
 
       /* Achievements: calmer cards */
       .diary-card {
-        background-image: none;
         gap: 12px;
       }
 
@@ -4332,6 +4296,44 @@
       .desk-br {
         display: none;
       }
+    }
+
+    /* Phone menu card: no tilt, and kept inside the screen so it can't cause sideways scrolling */
+    @media (max-width: 640px) {
+      .nav-links,
+      .nav-links[id] {
+        right: 2px;
+        transform: translateY(-6px) scale(0.97);
+      }
+
+      .nav-links.open {
+        transform: none;
+      }
+
+      .topbar {
+        overflow-x: clip;
+      }
+    }
+
+    /* Very small phones: stack the two project buttons so nothing is pushed off-screen */
+    @media (max-width: 380px) {
+      .project-actions {
+        flex-wrap: wrap;
+      }
+
+      .project-actions .pill-btn {
+        flex: 1 1 100%;
+      }
+
+      .hero-actions .pill-btn {
+        font-size: 1.02rem;
+        padding-inline: 8px;
+      }
+    }
+
+    .project-info>*,
+    .project-copy>* {
+      min-width: 0;
     }
   </style>
 </head>
@@ -5045,7 +5047,6 @@
       <p class="case-modal-tagline">A cozy digital experience for coffee lovers.</p>
       <div class="case-modal-meta">
         <span><strong>Type:</strong> Café website concept</span>
-        <span><strong>Role:</strong> Solo designer &amp; builder</span>
         <span><strong>Tools:</strong> HTML, CSS, JavaScript</span>
       </div>
     </div>
@@ -5096,7 +5097,6 @@
       <p class="case-modal-tagline">An all-in-one pet health &amp; care management app.</p>
       <div class="case-modal-meta">
         <span><strong>Type:</strong> Mobile app concept</span>
-        <span><strong>Role:</strong> Solo designer &amp; builder</span>
         <span><strong>Tools:</strong> HTML, CSS, JavaScript</span>
       </div>
     </div>
@@ -5150,7 +5150,6 @@
       <div class="case-modal-meta">
         <span><strong>Type:</strong> UI/UX design and interactive front-end prototype, built from scratch</span>
         <span><strong>Platform:</strong> Mobile first, with a responsive web layout</span>
-        <span><strong>Role:</strong> UX research and reasoning, visual design, interaction design, prototyping</span>
         <span><strong>Tools:</strong> HTML, CSS and vanilla JavaScript in a single-file prototype; inline SVG illustration</span>
         <span><strong>Screens:</strong> Explore, Place detail, Filters, Saved, Trip board, Profile</span>
       </div>
@@ -5209,7 +5208,6 @@
       <p class="case-modal-tagline">One workspace. Work made simpler.</p>
       <div class="case-modal-meta">
         <span><strong>Type:</strong> Designathon project, SLIIT CodeFest 2026 (1st round)</span>
-        <span><strong>Role:</strong> UI/UX design, team project</span>
         <span><strong>Tools:</strong> Figma, HTML, CSS, JavaScript</span>
       </div>
     </div>
@@ -5289,7 +5287,6 @@
       <p class="case-modal-tagline">Environmental quota governance &amp; a certified technician marketplace for the
         Ministry of Environment.</p>
       <div class="case-modal-meta">
-        <span><strong>Role:</strong> UI/UX design &amp; frontend architecture</span>
         <span><strong>Stack:</strong> Next.js (App Router), TypeScript, Tailwind CSS, Spring Boot REST API</span>
         <span><strong>Prototypes:</strong> Figma (laptop &amp; mobile)</span>
       </div>
@@ -21652,7 +21649,7 @@
           + '<title>' + title + '</title>' + head.innerHTML + '</head><body>' + body.innerHTML + '</body></html>';
       }
 
-      var SKILLBRIDGE_EMBED = 'https://embed.figma.com/proto/bgQ1cZ2AKqxLg3ILyvUa9D/DS0061_ByteMe--Copy-?node-id=44-242&p=f&t=cBaHNT6ihF0zjVSr-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=44%3A242&embed-host=share';
+      var SKILLBRIDGE_EMBED = 'https://embed.figma.com/proto/bgQ1cZ2AKqxLg3ILyvUa9D/DS0061_ByteMe--Copy-?node-id=44-242&starting-point-node-id=44%3A242&page-id=0%3A1&scaling=fit-width&content-scaling=fixed&footer=false&hide-ui=1&hotspot-hints=false&device-frame=false&viewport-controls=false&embed-host=share';
 
       var order = ['coffee', 'petcare', 'trailmark', 'onework', 'rmis', 'skillbridge'];
       var projects = {
@@ -21802,16 +21799,6 @@
         if (t) openLive(t.getAttribute('data-live'));
       });
 
-      /* On phones, tapping a live preview opens it full screen */
-      $$('.preview-viewport').forEach(function (vp) {
-        vp.addEventListener('click', function (e) {
-          if (window.innerWidth > 600 || e.target.closest('[data-live]')) return;
-          var card = vp.closest('.project-showcase');
-          var btn = card && card.querySelector('[data-live]');
-          if (btn) openLive(btn.getAttribute('data-live'));
-        });
-      });
-
       /* ---------- Case study modal ---------- */
       var caseModal = document.getElementById('case-modal');
       var caseTitle = document.getElementById('case-modal-title');
@@ -21877,8 +21864,12 @@
           card.classList.add('in', 'redraw');
           setTimeout(function () { busy = false; }, 1600);
         }
-        card.addEventListener('mouseenter', redraw);
-        card.addEventListener('focus', redraw);
+        // Only on devices with a real mouse: on touch screens a tap fires these events and
+        // restarted the drawing, which made the trophy and medal look stuck.
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          card.addEventListener('mouseenter', redraw);
+          card.addEventListener('focus', redraw);
+        }
       });
 
       /* ---------- Settle revealed elements so hover feels snappy ---------- */
@@ -22181,7 +22172,6 @@
       }
       var touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
       document.addEventListener('click', function (e) {
-        if (touchOnly) return;
         if (e.target.closest && e.target.closest('.doodle-canvas')) return;
         var x = e.clientX, y = e.clientY;
         if (!x && !y && e.target.getBoundingClientRect) {
