@@ -19,7 +19,7 @@ concurrency:
 jobs:
   smoke-test:
     name: Smoke test in a real browser
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out code
