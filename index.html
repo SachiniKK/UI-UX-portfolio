@@ -3703,6 +3703,414 @@
       fill: #e0607f;
     }
 
+
+    /* =========================================================
+       Handwriting that wraps: each visual row is written in turn
+       ========================================================= */
+    .w.split {
+      white-space: normal;
+      clip-path: none !important;
+      animation: none !important;
+    }
+
+    .w.split.measuring span {
+      display: inline;
+    }
+
+    .w.split .ln {
+      display: inline-block;
+      white-space: nowrap;
+      clip-path: inset(-30% 100% -30% -5%);
+    }
+
+    .go .w.split .ln {
+      animation: write var(--d) steps(var(--n), end) var(--s) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .w.split .ln {
+        clip-path: none !important;
+        animation: none !important;
+      }
+    }
+
+    /* =========================================================
+       Phones: calmer, less crowded layout
+       ========================================================= */
+    @media (max-width: 600px) {
+
+      /* Hero: mascot back, buttons side by side, fewer extras */
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .kid-btn {
+        display: block;
+        justify-self: end;
+        margin: -6px -4px -10px 0;
+      }
+
+      .kid-btn .kid,
+      .kid {
+        display: block;
+        width: 150px;
+        height: auto;
+      }
+
+      .hero-actions {
+        margin-top: 18px;
+        gap: 10px;
+      }
+
+      .hero-actions .pill-btn {
+        font-size: 1.15rem;
+        padding: 4px 14px 5px;
+      }
+
+      .hero-actions .pill-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      #doodle-toggle,
+      .doodle-hint {
+        display: none;
+      }
+
+      .replay-inline {
+        font-size: 0.78rem;
+      }
+
+      /* Section headings */
+      .section-note {
+        font-size: 1.15rem;
+      }
+
+      /* Jump tabs: one tidy row, no label, no tilt */
+      .project-index {
+        flex-wrap: nowrap;
+        gap: 8px;
+        margin: 10px 0 24px;
+        padding-top: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .project-index::-webkit-scrollbar {
+        display: none;
+      }
+
+      .project-index .index-label {
+        display: none;
+      }
+
+      .project-index li:not(.index-label) {
+        --tilt: 0deg;
+        flex: none;
+      }
+
+      .project-index a {
+        gap: 6px;
+        padding: 5px 12px 5px 6px;
+        box-shadow: var(--shadow-ink-sm);
+      }
+
+      .project-index a::before {
+        width: 28px;
+        height: 11px;
+        margin-left: -14px;
+        top: -7px;
+      }
+
+      .project-index .num {
+        width: 24px;
+        height: 24px;
+        font-size: 1.05rem;
+      }
+
+      .project-index .label {
+        font-size: 1.2rem;
+      }
+
+      /* Project cards: lighter shadows, simpler preview bar */
+      .project-showcase {
+        box-shadow: 4px 4px 0 var(--ink);
+        padding: 16px;
+        gap: 16px;
+      }
+
+      .browser-url {
+        display: none;
+      }
+
+      .browser-bar {
+        flex-wrap: nowrap;
+      }
+
+      .browser-frame {
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+
+      .project-specs {
+        padding: 14px 16px;
+      }
+
+      /* Achievements: gentler tilt and shadow */
+      .diary-card {
+        --tilt: -0.5deg;
+        box-shadow: 4px 5px 0 var(--ink);
+      }
+
+      .diary-card.silver {
+        --tilt: 0.5deg;
+      }
+
+      .award-badge {
+        width: 116px;
+        height: 116px;
+      }
+
+      .award-badge .blob {
+        width: 86px;
+        height: 86px;
+      }
+
+      .diary-doodle {
+        width: 76px;
+        height: 76px;
+      }
+
+      /* Contact */
+      .contact-box {
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .plane {
+        width: 76px;
+        top: -26px;
+      }
+    }
+
+    /* Mascot stays visible on phones and small tablets */
+    @media (max-width: 760px) {
+      .kid-btn {
+        display: block;
+        justify-self: end;
+      }
+
+      .kid-btn .kid {
+        display: block;
+        width: clamp(136px, 34vw, 170px);
+        height: auto;
+      }
+    }
+
+    /* Smiley: no pen-tip dots. Each stroke fades in as it starts, the outline sweeps
+       fast, and the eyes appear together at the end. */
+    @keyframes smiley-draw {
+      0% {
+        stroke-dashoffset: 1;
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      100% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+    }
+
+    @keyframes smiley-eyes {
+      from {
+        stroke-dashoffset: 0;
+        opacity: 0;
+        transform: scale(0.4);
+      }
+
+      to {
+        stroke-dashoffset: 0;
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .go .doodle.smiley * {
+      animation-name: smiley-draw;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+      animation-fill-mode: forwards;
+    }
+
+    .go .doodle.smiley path:nth-child(1) {
+      animation-duration: 0.66s;
+    }
+
+    .go .doodle.smiley path:nth-child(4) {
+      animation-duration: 0.5s;
+    }
+
+    .go .doodle.smiley path:nth-child(2),
+    .go .doodle.smiley path:nth-child(3) {
+      animation-name: smiley-eyes;
+      animation-duration: 0.22s;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* =========================================================
+       Phone menu: a "Menu" button that opens the links as a card
+       ========================================================= */
+    .nav-toggle {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        position: relative;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+      }
+
+      .brand-last {
+        display: inline;
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+        min-height: 44px;
+        padding: 4px 14px 5px 12px;
+        font-family: var(--font-hand);
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--card);
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        box-shadow: var(--shadow-ink-sm);
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      }
+
+      .nav-toggle:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+
+      .nav-toggle[aria-expanded="true"] {
+        background: var(--peach);
+      }
+
+      .nav-bars {
+        position: relative;
+        width: 18px;
+        height: 14px;
+        display: inline-block;
+      }
+
+      .nav-bars span {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 2.4px;
+        border-radius: 2px;
+        background: var(--ink);
+        transition: transform 0.25s var(--ease-out), opacity 0.2s ease, top 0.25s var(--ease-out);
+      }
+
+      .nav-bars span:nth-child(1) { top: 0; }
+      .nav-bars span:nth-child(2) { top: 6px; width: 80%; }
+      .nav-bars span:nth-child(3) { top: 12px; }
+
+      .nav-toggle[aria-expanded="true"] .nav-bars span:nth-child(1) {
+        top: 6px;
+        transform: rotate(45deg);
+      }
+
+      .nav-toggle[aria-expanded="true"] .nav-bars span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .nav-toggle[aria-expanded="true"] .nav-bars span:nth-child(3) {
+        top: 6px;
+        transform: rotate(-45deg);
+      }
+
+      /* the dropdown card */
+      .nav-links,
+      .nav-links[id] {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 45;
+        width: min(240px, calc(100vw - 28px));
+        margin: 0;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        overflow: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+        background: var(--paper);
+        background-image: repeating-linear-gradient(180deg, transparent 0 39px, var(--rule-blue) 39px 40px);
+        border: 2px solid var(--ink);
+        border-radius: 14px;
+        box-shadow: 4px 5px 0 var(--ink);
+        transform-origin: top right;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-6px) scale(0.96) rotate(-0.6deg);
+        transition: opacity 0.2s ease, transform 0.25s var(--ease-out), visibility 0.25s;
+      }
+
+      .nav-links.open {
+        opacity: 1;
+        visibility: visible;
+        transform: rotate(-0.6deg);
+      }
+
+      .nav-links a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 4px 12px;
+        font-size: 1.45rem;
+        white-space: nowrap;
+        border-radius: 10px;
+      }
+
+      .nav-links a:hover,
+      .nav-links a:focus-visible {
+        background: var(--blush);
+      }
+
+      .nav-links a::after {
+        left: 12px;
+        right: auto;
+        width: 60%;
+        bottom: 6px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .brand-last {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+      .nav-links,
+      .nav-bars span {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 
@@ -3712,7 +4120,12 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand-mark" href="#top">Sachini<span class="brand-last"> Kapurubandara</span></a>
-      <nav class="nav-links" aria-label="Primary">
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"
+        aria-label="Open menu">
+        <span class="nav-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
+      <nav class="nav-links" id="primary-nav" aria-label="Primary">
         <a href="#projects">Individual Projects</a>
         <a href="#group-projects">Group Projects</a>
         <a href="#achievements">Achievements</a>
@@ -20875,6 +21288,58 @@
       var lines = stage.querySelectorAll('[data-line]');
       var doneTimer = null;
 
+      /* When a handwritten line wraps (phones), split it into its real visual rows so the
+         rows are written one after another, top to bottom, instead of all at once. */
+      function splitRows(w) {
+        if (!w.dataset.orig) w.dataset.orig = w.innerHTML;
+        w.innerHTML = w.dataset.orig;
+        w.classList.remove('split');
+
+        // pieces of text, remembering which ones were bold (the highlighted name)
+        var pieces = [];
+        Array.prototype.forEach.call(w.childNodes, function (node) {
+          var bold = node.nodeType === 1 && node.tagName === 'B';
+          (node.textContent || '').split(/(\s+)/).forEach(function (p) {
+            if (p) pieces.push({ text: p, bold: bold, space: /^\s+$/.test(p) });
+          });
+        });
+
+        // measure where each word lands
+        w.classList.add('split', 'measuring');
+        w.innerHTML = pieces.map(function (p, i) {
+          return p.space ? ' ' : '<span data-i="' + i + '">' + (p.bold ? '<b>' : '') + p.text + (p.bold ? '</b>' : '') + '</span>';
+        }).join('');
+        var rows = [], lastTop = null;
+        Array.prototype.forEach.call(w.querySelectorAll('[data-i]'), function (el) {
+          var top = Math.round(el.offsetTop);
+          if (lastTop === null || Math.abs(top - lastTop) > 4) rows.push([]);
+          rows[rows.length - 1].push(+el.dataset.i);
+          lastTop = top;
+        });
+        w.classList.remove('measuring');
+
+        if (rows.length < 2) { // fits on one line: keep the original single wipe
+          w.classList.remove('split');
+          w.innerHTML = w.dataset.orig;
+          return null;
+        }
+
+        // rebuild as one row element per visual line
+        w.innerHTML = rows.map(function (idx) {
+          var from = idx[0], to = idx[idx.length - 1], html = '', inBold = false;
+          for (var i = from; i <= to; i++) {
+            var p = pieces[i];
+            if (p.space) { html += ' '; continue; }
+            if (p.bold && !inBold) { html += '<b>'; inBold = true; }
+            if (!p.bold && inBold) { html += '</b>'; inBold = false; }
+            html += p.text;
+          }
+          if (inBold) html += '</b>';
+          return '<span class="ln">' + html + '</span>';
+        }).join('<br>');
+        return w.querySelectorAll('.ln');
+      }
+
       function runWrite() {
         if (doneTimer) { clearTimeout(doneTimer); doneTimer = null; }
         stage.classList.remove('go', 'done');
@@ -20883,23 +21348,39 @@
         var t = 0.15;
         lines.forEach(function (l) {
           var w = l.querySelector('.w');
-          var n = w.textContent.trim().length;
-          var d = Math.min(n * 0.038, 1.05);
-          w.style.setProperty('--n', n);
-          w.style.setProperty('--d', d + 's');
-          w.style.setProperty('--s', t + 's');
+          var rowsEls = splitRows(w);
+          if (rowsEls) {
+            Array.prototype.forEach.call(rowsEls, function (ln, i) {
+              var rn = ln.textContent.trim().length;
+              var rd = Math.min(rn * 0.038, 1.05);
+              ln.style.setProperty('--n', rn);
+              ln.style.setProperty('--d', rd + 's');
+              ln.style.setProperty('--s', t + 's');
+              ln.style.animationDuration = '';
+              ln.style.animationDelay = '';
+              t += rd + (i < rowsEls.length - 1 ? 0.04 : 0);
+            });
+            t += 0.06;
+          } else {
+            var n = w.textContent.trim().length;
+            var d = Math.min(n * 0.038, 1.05);
+            w.style.setProperty('--n', n);
+            w.style.setProperty('--d', d + 's');
+            w.style.setProperty('--s', t + 's');
+            t += d + 0.06;
+          }
 
           var svg = l.querySelector('.doodle');
-          t += d + 0.06;
           if (svg) {
             svg.style.setProperty('--s', t + 's');
             svg.style.setProperty('--s2', (t + 0.5) + 's');
             var parts = svg.querySelectorAll('*');
             if (svg.classList.contains('smiley')) {
-              // outline first, then both eyes, then the smile, so no stray dot appears early
-              var plan = [0, 0.9, 1.0, 1.15];
+              // outline, then the smile, then both eyes together as the final touch
+              // (parts order in the SVG: outline, left eye, right eye, smile)
+              var plan = [0, 1.22, 1.22, 0.68];
               parts.forEach(function (el, i) { el.style.animationDelay = (t + (plan[i] || 0)) + 's'; });
-              t += 1.15 + 0.85 + 0.2 - parts.length * 0.22 - 0.25;
+              t += 1.6 - parts.length * 0.22 - 0.25;
             } else {
               parts.forEach(function (el, i) { el.style.animationDelay = (t + i * 0.22) + 's'; });
             }
@@ -20915,6 +21396,23 @@
         stage.classList.add('go');
         doneTimer = setTimeout(function () { stage.classList.add('done'); }, t * 1000);
       }
+
+      // If the screen size changes after writing finished, re-flow the rows instantly
+      var reflowTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(reflowTimer);
+        reflowTimer = setTimeout(function () {
+          if (!stage.classList.contains('done')) return;
+          lines.forEach(function (l) {
+            var w = l.querySelector('.w');
+            var rowsEls = splitRows(w);
+            if (rowsEls) Array.prototype.forEach.call(rowsEls, function (ln) {
+              ln.style.animationDuration = '0s';
+              ln.style.animationDelay = '0s';
+            });
+          });
+        }, 200);
+      });
 
       document.getElementById('replay').addEventListener('click', runWrite);
       if (document.fonts && document.fonts.ready) {
@@ -21477,6 +21975,35 @@
           });
         }, { passive: true });
       }
+
+      /* ---------- Phone menu ---------- */
+      (function () {
+        var toggle = document.getElementById('nav-toggle');
+        var nav = document.getElementById('primary-nav');
+        if (!toggle || !nav) return;
+        function setOpen(open, focusToggle) {
+          nav.classList.toggle('open', open);
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+          if (open) { var first = nav.querySelector('a'); if (first) first.focus({ preventScroll: true }); }
+          else if (focusToggle) toggle.focus({ preventScroll: true });
+        }
+        toggle.addEventListener('click', function () {
+          setOpen(!nav.classList.contains('open'));
+        });
+        nav.addEventListener('click', function (e) {
+          if (e.target.closest('a')) setOpen(false);
+        });
+        document.addEventListener('click', function (e) {
+          if (nav.classList.contains('open') && !nav.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && nav.classList.contains('open')) setOpen(false, true);
+        });
+        window.addEventListener('resize', function () {
+          if (window.innerWidth > 640 && nav.classList.contains('open')) setOpen(false);
+        });
+      })();
 
       /* ---------- Copy email ---------- */
       var copyBtn = document.getElementById('copy-email');
