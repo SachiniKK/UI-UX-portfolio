@@ -1,0 +1,47 @@
+name: CI
+
+# Runs on every push to main and on every pull request.
+# Vercel deploys automatically through its GitHub integration:
+#   - pull requests  -> preview deployment
+#   - push to main   -> production deployment
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    name: Smoke test in a real browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright (Chromium)
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Check the site file
+        run: |
+          test -s index.html
+          size=$(stat -c%s index.html)
+          echo "index.html is $size bytes"
+          # Fail if the page grows past 15 MB (keeps the site fast to load)
+          test "$size" -lt 15000000
+
+      - name: Run smoke test (phone, tablet, desktop)
+        run: node scripts/smoke-test.mjs
