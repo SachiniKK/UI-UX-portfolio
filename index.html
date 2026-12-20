@@ -4111,6 +4111,228 @@
         transition: none !important;
       }
     }
+
+    /* =========================================================
+       Phones: quiet, focused version
+       ========================================================= */
+    @media (max-width: 640px) {
+      .nav-toggle {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+
+      /* Less decoration */
+      .project-index,
+      .replay-inline,
+      .plane,
+      .scroll-progress,
+      .award-badge .st {
+        display: none !important;
+      }
+
+      .done .kid,
+      .kid {
+        animation: none !important;
+      }
+
+      .hero-desk {
+        padding: 14px 8px 18px;
+      }
+
+      .sheet-wrap {
+        transform: none !important;
+      }
+
+      /* No tilts anywhere */
+      .project-showcase,
+      .diary-card,
+      .js .diary-card.reveal,
+      .js .diary-card.reveal.in,
+      .contact-box,
+      .sticky-link,
+      .award-rank,
+      .case-hmw,
+      .tag-chip {
+        transform: none !important;
+      }
+
+      .diary-card .tape {
+        transform: none;
+      }
+
+      /* Lighter outlines and shadows */
+      .project-showcase,
+      .diary-card,
+      .contact-box {
+        border-width: 1.8px;
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+
+      .pill-btn,
+      .sticky-link {
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+
+      .browser-frame {
+        border-width: 1.6px;
+        box-shadow: none;
+      }
+
+      /* Hero buttons side by side */
+      .hero-actions {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .hero-actions .pill-btn {
+        flex: 1 1 0;
+        justify-content: center;
+        min-width: 0;
+        font-size: 1.1rem;
+        padding: 4px 10px 5px;
+      }
+
+      /* Project cards: fewer things competing */
+      .project-header {
+        gap: 8px;
+      }
+
+      .project-subtitle {
+        font-size: 0.95rem;
+      }
+
+      .preview-viewport.petcare-viewport,
+      .preview-viewport.trailmark-viewport,
+      .preview-viewport.onework-viewport,
+      .preview-viewport.rmis-viewport,
+      .preview-viewport.skillbridge-viewport {
+        height: 380px;
+      }
+
+      /* previews are tap-to-open on phones instead of tiny scrolling apps */
+      .preview-viewport .preview-iframe {
+        pointer-events: none;
+      }
+
+      .preview-viewport.is-ready::after {
+        content: "Tap to try it ↗";
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        z-index: 4;
+        transform: translateX(-50%);
+        font-family: var(--font-hand);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1.6px solid var(--ink);
+        border-radius: 999px;
+        padding: 2px 14px 4px;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      .preview-viewport {
+        cursor: pointer;
+      }
+
+      .project-desc {
+        font-size: 0.95rem;
+        line-height: 1.65;
+      }
+
+      .project-actions {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .project-actions .pill-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        font-size: 1.08rem;
+        padding: 4px 8px 5px;
+        white-space: nowrap;
+      }
+
+      .project-actions .pill-btn .arrow {
+        display: none;
+      }
+
+      .text-links li:has(a[data-tab]) {
+        display: none;
+      }
+
+      .project-specs {
+        background: transparent;
+        border: 0;
+        border-top: 1.5px dashed rgba(59, 48, 53, 0.22);
+        border-radius: 0;
+        padding: 14px 0 0;
+      }
+
+      .project-specs:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      /* Achievements: calmer cards */
+      .diary-card {
+        background-image: none;
+        gap: 12px;
+      }
+
+      .award-badge {
+        width: 92px;
+        height: 92px;
+      }
+
+      .award-badge .blob {
+        width: 76px;
+        height: 76px;
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+
+      .diary-doodle {
+        width: 60px;
+        height: 60px;
+      }
+
+      .award-rank {
+        font-size: 1.5rem;
+      }
+
+      .diary-card .achievement-title {
+        font-size: 1.5rem;
+      }
+
+      .big-num {
+        font-size: 1.4rem;
+      }
+
+      .to-top {
+        width: 42px;
+        height: 42px;
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+    }
+
+    /* Tagline: two lines on desktop, one flowing sentence on phones */
+    .tag .w {
+      max-width: 100%;
+    }
+
+    @media (max-width: 600px) {
+      .desk-br {
+        display: none;
+      }
+    }
   </style>
 </head>
 
@@ -4123,7 +4345,6 @@
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"
         aria-label="Open menu">
         <span class="nav-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="nav-toggle-label">Menu</span>
       </button>
       <nav class="nav-links" id="primary-nav" aria-label="Primary">
         <a href="#projects">Individual Projects</a>
@@ -4176,10 +4397,7 @@
                 </div>
 
                 <div class="line tag" data-line>
-                  <span class="w">A UI/UX designer turning messy</span>
-                </div>
-                <div class="line tag" data-line>
-                  <span class="w">ideas into clear, human interfaces.</span>
+                  <span class="w">A UI/UX designer turning messy<br class="desk-br"> ideas into clear, human interfaces.</span>
                 </div>
 
                 <div class="line thanks" data-line>
@@ -4628,7 +4846,7 @@
               </div>
               <div class="case-tags" aria-label="Disciplines and recognition">
                 <span class="tag-chip">Web App</span>
-                <span class="tag-chip award">1st Place</span>
+                <span class="tag-chip">Designathon</span>
               </div>
             </div>
 
@@ -21298,6 +21516,7 @@
         // pieces of text, remembering which ones were bold (the highlighted name)
         var pieces = [];
         Array.prototype.forEach.call(w.childNodes, function (node) {
+          if (node.nodeType === 1 && node.tagName === 'BR') { pieces.push({ br: true, cls: node.className }); return; }
           var bold = node.nodeType === 1 && node.tagName === 'B';
           (node.textContent || '').split(/(\s+)/).forEach(function (p) {
             if (p) pieces.push({ text: p, bold: bold, space: /^\s+$/.test(p) });
@@ -21307,6 +21526,7 @@
         // measure where each word lands
         w.classList.add('split', 'measuring');
         w.innerHTML = pieces.map(function (p, i) {
+          if (p.br) return '<br class="' + p.cls + '">';
           return p.space ? ' ' : '<span data-i="' + i + '">' + (p.bold ? '<b>' : '') + p.text + (p.bold ? '</b>' : '') + '</span>';
         }).join('');
         var rows = [], lastTop = null;
@@ -21329,6 +21549,7 @@
           var from = idx[0], to = idx[idx.length - 1], html = '', inBold = false;
           for (var i = from; i <= to; i++) {
             var p = pieces[i];
+            if (p.br) continue;
             if (p.space) { html += ' '; continue; }
             if (p.bold && !inBold) { html += '<b>'; inBold = true; }
             if (!p.bold && inBold) { html += '</b>'; inBold = false; }
@@ -21579,6 +21800,16 @@
       document.addEventListener('click', function (e) {
         var t = e.target.closest('[data-live]');
         if (t) openLive(t.getAttribute('data-live'));
+      });
+
+      /* On phones, tapping a live preview opens it full screen */
+      $$('.preview-viewport').forEach(function (vp) {
+        vp.addEventListener('click', function (e) {
+          if (window.innerWidth > 600 || e.target.closest('[data-live]')) return;
+          var card = vp.closest('.project-showcase');
+          var btn = card && card.querySelector('[data-live]');
+          if (btn) openLive(btn.getAttribute('data-live'));
+        });
       });
 
       /* ---------- Case study modal ---------- */
@@ -21948,7 +22179,9 @@
         document.body.appendChild(svg);
         setTimeout(function () { svg.remove(); }, 1100);
       }
+      var touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
       document.addEventListener('click', function (e) {
+        if (touchOnly) return;
         if (e.target.closest && e.target.closest('.doodle-canvas')) return;
         var x = e.clientX, y = e.clientY;
         if (!x && !y && e.target.getBoundingClientRect) {
