@@ -4496,9 +4496,19 @@
 
       .project-index .index-label {
         display: inline-flex;
+        align-items: center;
+        gap: 6px;
         flex-basis: 100%;
         font-size: 1.1rem;
         margin-bottom: -6px;
+      }
+
+      /* the wiggly arrow after "jump to" */
+      .project-index .index-label svg {
+        display: inline-block !important;
+        width: 30px;
+        height: 16px;
+        transform: rotate(18deg) translateY(2px);
       }
 
       .project-index li:nth-child(2) { --tilt: -1.5deg; }
@@ -4600,6 +4610,17 @@
         display: inline-flex;
         align-items: center;
       }
+    }
+
+    /* SkillBridge: Figma draws a drop shadow and a grey edge around the prototype frame.
+       Make the embed a little bigger than its window so those edges sit outside it. */
+    .preview-viewport.skillbridge-viewport iframe {
+      position: absolute;
+      top: -6px;
+      left: -10px;
+      width: calc(100% + 20px);
+      height: calc(100% + 12px);
+      max-width: none;
     }
   </style>
 </head>
@@ -4761,6 +4782,163 @@
     <div class="content-inner">
       <main>
         <!-- ===================== Individual projects ===================== -->
+  <script>
+    /* Hero handwriting starts here, right after the hero is on the page —
+       not after the whole (large) page has downloaded. */
+    (function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      /* ---------- Handwriting & doodle hero ---------- */
+      var stage = document.getElementById('stage');
+      var lines = stage.querySelectorAll('[data-line]');
+      var doneTimer = null;
+
+      /* When a handwritten line wraps (phones), split it into its real visual rows so the
+         rows are written one after another, top to bottom, instead of all at once. */
+      function splitRows(w) {
+        if (!w.dataset.orig) w.dataset.orig = w.innerHTML;
+        w.innerHTML = w.dataset.orig;
+        w.classList.remove('split');
+
+        // pieces of text, remembering which ones were bold (the highlighted name)
+        var pieces = [];
+        Array.prototype.forEach.call(w.childNodes, function (node) {
+          if (node.nodeType === 1 && node.tagName === 'BR') { pieces.push({ br: true, cls: node.className }); return; }
+          var bold = node.nodeType === 1 && node.tagName === 'B';
+          (node.textContent || '').split(/(\s+)/).forEach(function (p) {
+            if (p) pieces.push({ text: p, bold: bold, space: /^\s+$/.test(p) });
+          });
+        });
+
+        // measure where each word lands
+        w.classList.add('split', 'measuring');
+        w.innerHTML = pieces.map(function (p, i) {
+          if (p.br) return '<br class="' + p.cls + '">';
+          return p.space ? ' ' : '<span data-i="' + i + '">' + (p.bold ? '<b>' : '') + p.text + (p.bold ? '</b>' : '') + '</span>';
+        }).join('');
+        var rows = [], lastTop = null;
+        Array.prototype.forEach.call(w.querySelectorAll('[data-i]'), function (el) {
+          var top = Math.round(el.offsetTop);
+          if (lastTop === null || Math.abs(top - lastTop) > 4) rows.push([]);
+          rows[rows.length - 1].push(+el.dataset.i);
+          lastTop = top;
+        });
+        w.classList.remove('measuring');
+
+        if (rows.length < 2) { // fits on one line: keep the original single wipe
+          w.classList.remove('split');
+          w.innerHTML = w.dataset.orig;
+          return null;
+        }
+
+        // rebuild as one row element per visual line
+        w.innerHTML = rows.map(function (idx) {
+          var from = idx[0], to = idx[idx.length - 1], html = '', inBold = false;
+          for (var i = from; i <= to; i++) {
+            var p = pieces[i];
+            if (p.br) continue;
+            if (p.space) { html += ' '; continue; }
+            if (p.bold && !inBold) { html += '<b>'; inBold = true; }
+            if (!p.bold && inBold) { html += '</b>'; inBold = false; }
+            html += p.text;
+          }
+          if (inBold) html += '</b>';
+          return '<span class="ln">' + html + '</span>';
+        }).join('<br>');
+        return w.querySelectorAll('.ln');
+      }
+
+      function runWrite() {
+        if (doneTimer) { clearTimeout(doneTimer); doneTimer = null; }
+        stage.classList.remove('go', 'done');
+        void stage.offsetWidth;
+
+        var t = 0.15;
+        lines.forEach(function (l) {
+          var w = l.querySelector('.w');
+          w.style.animation = '';
+          w.style.clipPath = '';
+          var rowsEls = splitRows(w);
+          if (rowsEls) {
+            Array.prototype.forEach.call(rowsEls, function (ln, i) {
+              var rn = ln.textContent.trim().length;
+              var rd = Math.min(rn * 0.038, 1.05);
+              ln.style.setProperty('--n', rn);
+              ln.style.setProperty('--d', rd + 's');
+              ln.style.setProperty('--s', t + 's');
+              ln.style.animationDuration = '';
+              ln.style.animationDelay = '';
+              t += rd + (i < rowsEls.length - 1 ? 0.04 : 0);
+            });
+            t += 0.06;
+          } else {
+            var n = w.textContent.trim().length;
+            var d = Math.min(n * 0.038, 1.05);
+            w.style.setProperty('--n', n);
+            w.style.setProperty('--d', d + 's');
+            w.style.setProperty('--s', t + 's');
+            t += d + 0.06;
+          }
+
+          var svg = l.querySelector('.doodle');
+          if (svg) {
+            svg.style.setProperty('--s', t + 's');
+            svg.style.setProperty('--s2', (t + 0.5) + 's');
+            var parts = svg.querySelectorAll('*');
+            if (svg.classList.contains('smiley')) {
+              // outline, then the smile, then both eyes together as the final touch
+              // (parts order in the SVG: outline, left eye, right eye, smile)
+              var plan = [0, 1.22, 1.22, 0.68];
+              parts.forEach(function (el, i) { el.style.animationDelay = (t + (plan[i] || 0)) + 's'; });
+              t += 1.6 - parts.length * 0.22 - 0.25;
+            } else {
+              parts.forEach(function (el, i) { el.style.animationDelay = (t + i * 0.22) + 's'; });
+            }
+            svg.querySelectorAll('.fillh').forEach(function (el) {
+              el.style.animationDelay = t + 's,' + (t + 0.5) + 's';
+            });
+            t += parts.length * 0.22 + 0.25;
+          } else {
+            t += 0.08;
+          }
+        });
+
+        stage.classList.add('go');
+        doneTimer = setTimeout(function () { stage.classList.add('done'); }, t * 1000);
+      }
+
+      // If the screen size changes after writing finished, re-flow the rows instantly
+      // (Phones fire "resize" whenever the address bar slides in or out while scrolling;
+      //  only a real WIDTH change should re-flow the lines, and re-flowed rows are shown at once.)
+      var reflowTimer = null, lastWidth = window.innerWidth;
+      window.addEventListener('resize', function () {
+        if (window.innerWidth === lastWidth) return;
+        lastWidth = window.innerWidth;
+        clearTimeout(reflowTimer);
+        reflowTimer = setTimeout(function () {
+          if (!stage.classList.contains('done')) return;
+          lines.forEach(function (l) {
+            var w = l.querySelector('.w');
+            var rowsEls = splitRows(w);
+            // show everything at once, whether the line is now split into rows or back on one row
+            w.style.animation = 'none';
+            w.style.clipPath = 'none';
+            if (rowsEls) Array.prototype.forEach.call(rowsEls, function (ln) {
+              ln.style.animation = 'none';
+              ln.style.clipPath = 'none';
+            });
+          });
+        }, 200);
+      });
+
+      document.getElementById('replay').addEventListener('click', runWrite);
+      if (document.fonts && document.fonts.ready) {
+        Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 500); })]).then(runWrite);
+      } else {
+        runWrite();
+      }
+    })();
+  </script>
+
         <section class="section" id="projects" aria-labelledby="projects-heading">
           <div class="section-head reveal">
             <h2 class="section-title" id="projects-heading"><mark>Individual Projects</mark></h2>
@@ -21769,155 +21947,8 @@
       var $ = function (sel, root) { return (root || document).querySelector(sel); };
       var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
-      /* ---------- Handwriting & doodle hero ---------- */
       var stage = document.getElementById('stage');
-      var lines = stage.querySelectorAll('[data-line]');
-      var doneTimer = null;
 
-      /* When a handwritten line wraps (phones), split it into its real visual rows so the
-         rows are written one after another, top to bottom, instead of all at once. */
-      function splitRows(w) {
-        if (!w.dataset.orig) w.dataset.orig = w.innerHTML;
-        w.innerHTML = w.dataset.orig;
-        w.classList.remove('split');
-
-        // pieces of text, remembering which ones were bold (the highlighted name)
-        var pieces = [];
-        Array.prototype.forEach.call(w.childNodes, function (node) {
-          if (node.nodeType === 1 && node.tagName === 'BR') { pieces.push({ br: true, cls: node.className }); return; }
-          var bold = node.nodeType === 1 && node.tagName === 'B';
-          (node.textContent || '').split(/(\s+)/).forEach(function (p) {
-            if (p) pieces.push({ text: p, bold: bold, space: /^\s+$/.test(p) });
-          });
-        });
-
-        // measure where each word lands
-        w.classList.add('split', 'measuring');
-        w.innerHTML = pieces.map(function (p, i) {
-          if (p.br) return '<br class="' + p.cls + '">';
-          return p.space ? ' ' : '<span data-i="' + i + '">' + (p.bold ? '<b>' : '') + p.text + (p.bold ? '</b>' : '') + '</span>';
-        }).join('');
-        var rows = [], lastTop = null;
-        Array.prototype.forEach.call(w.querySelectorAll('[data-i]'), function (el) {
-          var top = Math.round(el.offsetTop);
-          if (lastTop === null || Math.abs(top - lastTop) > 4) rows.push([]);
-          rows[rows.length - 1].push(+el.dataset.i);
-          lastTop = top;
-        });
-        w.classList.remove('measuring');
-
-        if (rows.length < 2) { // fits on one line: keep the original single wipe
-          w.classList.remove('split');
-          w.innerHTML = w.dataset.orig;
-          return null;
-        }
-
-        // rebuild as one row element per visual line
-        w.innerHTML = rows.map(function (idx) {
-          var from = idx[0], to = idx[idx.length - 1], html = '', inBold = false;
-          for (var i = from; i <= to; i++) {
-            var p = pieces[i];
-            if (p.br) continue;
-            if (p.space) { html += ' '; continue; }
-            if (p.bold && !inBold) { html += '<b>'; inBold = true; }
-            if (!p.bold && inBold) { html += '</b>'; inBold = false; }
-            html += p.text;
-          }
-          if (inBold) html += '</b>';
-          return '<span class="ln">' + html + '</span>';
-        }).join('<br>');
-        return w.querySelectorAll('.ln');
-      }
-
-      function runWrite() {
-        if (doneTimer) { clearTimeout(doneTimer); doneTimer = null; }
-        stage.classList.remove('go', 'done');
-        void stage.offsetWidth;
-
-        var t = 0.15;
-        lines.forEach(function (l) {
-          var w = l.querySelector('.w');
-          w.style.animation = '';
-          w.style.clipPath = '';
-          var rowsEls = splitRows(w);
-          if (rowsEls) {
-            Array.prototype.forEach.call(rowsEls, function (ln, i) {
-              var rn = ln.textContent.trim().length;
-              var rd = Math.min(rn * 0.038, 1.05);
-              ln.style.setProperty('--n', rn);
-              ln.style.setProperty('--d', rd + 's');
-              ln.style.setProperty('--s', t + 's');
-              ln.style.animationDuration = '';
-              ln.style.animationDelay = '';
-              t += rd + (i < rowsEls.length - 1 ? 0.04 : 0);
-            });
-            t += 0.06;
-          } else {
-            var n = w.textContent.trim().length;
-            var d = Math.min(n * 0.038, 1.05);
-            w.style.setProperty('--n', n);
-            w.style.setProperty('--d', d + 's');
-            w.style.setProperty('--s', t + 's');
-            t += d + 0.06;
-          }
-
-          var svg = l.querySelector('.doodle');
-          if (svg) {
-            svg.style.setProperty('--s', t + 's');
-            svg.style.setProperty('--s2', (t + 0.5) + 's');
-            var parts = svg.querySelectorAll('*');
-            if (svg.classList.contains('smiley')) {
-              // outline, then the smile, then both eyes together as the final touch
-              // (parts order in the SVG: outline, left eye, right eye, smile)
-              var plan = [0, 1.22, 1.22, 0.68];
-              parts.forEach(function (el, i) { el.style.animationDelay = (t + (plan[i] || 0)) + 's'; });
-              t += 1.6 - parts.length * 0.22 - 0.25;
-            } else {
-              parts.forEach(function (el, i) { el.style.animationDelay = (t + i * 0.22) + 's'; });
-            }
-            svg.querySelectorAll('.fillh').forEach(function (el) {
-              el.style.animationDelay = t + 's,' + (t + 0.5) + 's';
-            });
-            t += parts.length * 0.22 + 0.25;
-          } else {
-            t += 0.08;
-          }
-        });
-
-        stage.classList.add('go');
-        doneTimer = setTimeout(function () { stage.classList.add('done'); }, t * 1000);
-      }
-
-      // If the screen size changes after writing finished, re-flow the rows instantly
-      // (Phones fire "resize" whenever the address bar slides in or out while scrolling;
-      //  only a real WIDTH change should re-flow the lines, and re-flowed rows are shown at once.)
-      var reflowTimer = null, lastWidth = window.innerWidth;
-      window.addEventListener('resize', function () {
-        if (window.innerWidth === lastWidth) return;
-        lastWidth = window.innerWidth;
-        clearTimeout(reflowTimer);
-        reflowTimer = setTimeout(function () {
-          if (!stage.classList.contains('done')) return;
-          lines.forEach(function (l) {
-            var w = l.querySelector('.w');
-            var rowsEls = splitRows(w);
-            // show everything at once, whether the line is now split into rows or back on one row
-            w.style.animation = 'none';
-            w.style.clipPath = 'none';
-            if (rowsEls) Array.prototype.forEach.call(rowsEls, function (ln) {
-              ln.style.animation = 'none';
-              ln.style.clipPath = 'none';
-            });
-          });
-        }, 200);
-      });
-
-      document.getElementById('replay').addEventListener('click', runWrite);
-      if (document.fonts && document.fonts.ready) {
-        Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 900); })]).then(runWrite);
-      } else {
-        runWrite();
-      }
 
       /* ---------- Project registry ---------- */
       // Small style fixes added to a prototype when it is shown inside the portfolio
@@ -21933,11 +21964,34 @@
           + '}</style>',
         // RMIS: on phones, drop the screen-name pill that collides with "Mobile View",
         // and shorten the screen list so the actual screen gets most of the preview
+        // RMIS on phones: the desktop screens were shrunk to a quarter size (unreadable) under a long list.
+        // Instead: show the screens' own mobile layout edge to edge, with the screen list as a
+        // swipeable row of chips at the top.
         rmis: '<style>@media (max-width: 600px){'
-          + '.active-screen-pill{display:none!important}'
-          + '.showcase-bar{gap:8px}'
-          + '.screen-nav{max-height:132px!important}'
+          + 'html,body{height:100%!important;overflow:hidden!important}'
+          + 'body{display:flex!important;flex-direction:column!important}'
+          + '.showcase-bar{height:44px;padding:0 12px;gap:8px}'
+          + '.brand-title h1{font-size:14px}.brand-badge{width:26px;height:26px;font-size:12px}'
+          + '.active-screen-pill,.mode-switch-btn{display:none!important}'
+          + '.workspace{flex:1 1 auto!important;min-height:0!important;height:auto!important;flex-direction:column!important;overflow:hidden!important}'
+          + '.screen-nav{width:100%!important;height:auto!important;max-height:none!important;padding:8px 10px!important;border-right:0!important;border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;flex:none!important}'
+          + '.screen-nav::-webkit-scrollbar{display:none}'
+          + '.nav-search,.nav-group-title{display:none!important}'
+          + '#navContainer{display:flex;gap:6px;width:max-content}'
+          + '.screen-link{width:auto!important;margin:0!important;padding:6px 12px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.14)!important;font-size:12px!important}'
+          + '.screen-link.active{border-color:rgba(46,204,113,.7)!important}'
+          + '.stage{flex:1 1 auto!important;min-height:0!important;height:auto!important}'
+          + '.stage.mobile-stage{padding:0!important;overflow:hidden!important;display:block!important}'
+          + '.phone-stage-slot{width:100%!important;height:100%!important;margin:0!important}'
+          + '.phone-shell{transform:none!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}'
+          + '.phone-screen{width:100%!important;height:100%!important;border-radius:0!important}'
+          + '.phone-status,.phone-home-bar{display:none!important}'
+          + '.mobile-scale-box,.mobile-iframe{width:100%!important;height:100%!important}'
           + '}</style>'
+          + '<script>addEventListener("DOMContentLoaded",function(){'
+          + 'if(innerWidth<=600&&typeof toggleDeviceMode==="function"&&typeof deviceMode!=="undefined"&&deviceMode!=="mobile")toggleDeviceMode();'
+          + 'var a=document.querySelector(".screen-link.active");if(a)a.scrollIntoView({inline:"center",block:"nearest"});'
+          + '});<\/script>'
       };
 
       function buildProjectHtml(title, key) {
