@@ -4622,6 +4622,11 @@
       height: calc(100% + 12px);
       max-width: none;
     }
+
+    /* Desktop / Mobile buttons: hovering looks lighter than the selected one, so it's always clear which view is on */
+    .vp-btn:hover:not(.active) {
+      background: var(--blush);
+    }
   </style>
 </head>
 
@@ -21989,10 +21994,17 @@
           + '.phone-status,.phone-home-bar{display:none!important}'
           + '.mobile-scale-box,.mobile-iframe{width:100%!important;height:100%!important}'
           + '}</style>'
-          + '<script>addEventListener("DOMContentLoaded",function(){'
-          + 'if(innerWidth<=600&&typeof toggleDeviceMode==="function"&&typeof deviceMode!=="undefined"&&deviceMode!=="mobile")toggleDeviceMode();'
-          + 'var a=document.querySelector(".screen-link.active");if(a)a.scrollIntoView({inline:"center",block:"nearest"});'
-          + '});<\/script>'
+          // follow the frame's width: phone-width frame (a phone, or the "Mobile" button in full screen)
+          // shows the mobile screens; wider goes back to desktop. Re-checked whenever the frame resizes.
+          + '<script>(function(){var auto=false,t;'
+          + 'function fit(){if(typeof toggleDeviceMode!=="function"||typeof deviceMode==="undefined")return;'
+          + 'var narrow=innerWidth<=600;'
+          + 'if(narrow&&deviceMode!=="mobile"){toggleDeviceMode();auto=true;}'
+          + 'else if(!narrow&&auto&&deviceMode==="mobile"){toggleDeviceMode();auto=false;}'
+          + 'var a=document.querySelector(".screen-link.active");if(a&&narrow)a.scrollIntoView({inline:"center",block:"nearest"});}'
+          + 'addEventListener("DOMContentLoaded",fit);'
+          + 'addEventListener("resize",function(){clearTimeout(t);t=setTimeout(fit,120);});'
+          + '})();<\/script>'
       };
 
       function buildProjectHtml(title, key) {
@@ -22001,10 +22013,13 @@
         if (!head || !body) return '';
         return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
           + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-          + '<title>' + title + '</title>' + head.innerHTML + (EXTRA_HEAD[key] || '') + '</head><body>' + body.innerHTML + '</body></html>';
+          + '<title>' + title + '</title>' + head.innerHTML + (EXTRA_HEAD[key] || '')
+          // tells the portfolio "I'm showing" so full screen can retry if a browser leaves the frame empty
+          + '<script>addEventListener("DOMContentLoaded",function(){try{parent.postMessage({pfReady:"' + key + '"},"*")}catch(e){}});<\/script>'
+          + '</head><body>' + body.innerHTML + '</body></html>';
       }
 
-      var SKILLBRIDGE_EMBED = 'https://embed.figma.com/proto/bgQ1cZ2AKqxLg3ILyvUa9D/DS0061_ByteMe--Copy-?node-id=44-242&starting-point-node-id=44%3A242&page-id=0%3A1&scaling=fit-width&content-scaling=fixed&footer=false&hide-ui=1&hotspot-hints=false&device-frame=false&viewport-controls=false&embed-host=share';
+      var SKILLBRIDGE_EMBED = 'https://embed.figma.com/proto/bgQ1cZ2AKqxLg3ILyvUa9D/DS0061_ByteMe--Copy-?node-id=44-242&starting-point-node-id=44%3A242&page-id=0%3A1&scaling=scale-down-width&content-scaling=fixed&bg-color=EDEBF8&footer=false&hide-ui=1&hotspot-hints=false&device-frame=false&viewport-controls=false&embed-host=share';
 
       var order = ['coffee', 'petcare', 'trailmark', 'onework', 'rmis', 'skillbridge'];
       var projects = {
@@ -22130,22 +22145,46 @@
         liveTitle.textContent = p.name + ' — live preview';
         liveTab.href = p.url;
         liveTab.style.display = p.url === '#' ? 'none' : '';
-        if (currentLive !== key) {
-          liveFrame.title = p.name + ' interactive preview';
-          if (p.embed) {
-            liveFrame.removeAttribute('sandbox');
-            liveFrame.removeAttribute('srcdoc');
-            liveFrame.src = p.embed;
-          } else {
-            liveFrame.setAttribute('sandbox', 'allow-scripts allow-modals');
-            liveFrame.removeAttribute('src');
-            liveFrame.srcdoc = p.html;
-          }
-          currentLive = key;
-        }
+        currentLive = key;
         setViewport(p.mobileFirst ? 'mobile' : 'desktop');
         showModal(liveModal);
+        loadLiveFrame(key, 0);
       }
+
+      // Always start from a brand-new frame (re-using one frame for different prototypes can leave
+      // some browsers showing an empty frame). If the prototype hasn't said "I'm showing" within a
+      // few seconds, build a fresh frame again — up to two retries.
+      var liveWatch = null;
+      function loadLiveFrame(key, attempt) {
+        var p = projects[key];
+        clearTimeout(liveWatch);
+        var fresh = document.createElement('iframe');
+        fresh.id = 'live-modal-frame';
+        fresh.title = p.name + ' interactive preview';
+        if (p.embed) {
+          fresh.setAttribute('allow', 'fullscreen');
+          fresh.src = p.embed;
+        } else {
+          fresh.setAttribute('sandbox', 'allow-scripts allow-modals');
+        }
+        liveFrame.parentNode.replaceChild(fresh, liveFrame);
+        liveFrame = fresh;
+        if (!p.embed) {
+          // set the page only once the new frame is on the page and visible
+          requestAnimationFrame(function () {
+            fresh.srcdoc = p.html;
+            if (attempt < 2) {
+              liveWatch = setTimeout(function () {
+                if (currentLive === key && liveFrame === fresh && liveModal.classList.contains('shown')) loadLiveFrame(key, attempt + 1);
+              }, 4000);
+            }
+          });
+        }
+      }
+
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.pfReady && liveFrame && e.source === liveFrame.contentWindow) clearTimeout(liveWatch);
+      });
 
       vpDesktop.addEventListener('click', function () { setViewport('desktop'); });
       vpMobile.addEventListener('click', function () { setViewport('mobile'); });
